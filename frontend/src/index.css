@@ -420,7 +420,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 700;
   margin-bottom: 19px;
 }
-textarea, .settings-card input {
+textarea, .settings-card input, .settings-card select {
   background: var(--white);
   border: 1px solid var(--line);
   display: block;
@@ -698,3 +698,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   .waiting-note { animation: none; }
 }
+
+/* DP6: city dropdown + general guidance note */
+.settings-card select { cursor: pointer; font-weight: 500; }
+.guidance-note { margin: -6px 0 14px; }
