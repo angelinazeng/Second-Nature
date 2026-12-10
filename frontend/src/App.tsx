@@ -397,17 +397,28 @@ function App() {
               {hasGuess ? (
                 <>
                   <h2>We’re not totally sure.</h2>
-                  <p>Our best guess is {catalog[scanItem].name.toLowerCase()} ({Math.round(confidence * 100)}% sure), which isn’t enough to sort it with confidence. A neighbor or waste expert may know best.</p>
-                  <div className="possible-tags"><span>{catalog[scanItem].name}</span></div>
+                  <p>It might be {catalog[scanItem].name.toLowerCase()}, but the photo wasn’t clear enough for us to pick a bin. Try a clearer photo, or ask a neighbor or waste expert.</p>
+                  <div className="possible-tags"><span>Might be: {catalog[scanItem].name}</span></div>
                 </>
               ) : (
                 <>
                   <h2>We couldn’t identify this item.</h2>
-                  <p>Local rules can vary, so a neighbor or waste expert may know best. Your photo will be attached to your question.</p>
+                  <p>Try a clearer photo, or ask a neighbor or waste expert. Your photo will be attached to your question.</p>
                 </>
               )}
+              <div className="retake-tips">
+                <strong>For a better scan</strong>
+                <ul>
+                  <li>Use good lighting</li>
+                  <li>Keep one item in the frame</li>
+                  <li>Show any labels or recycling symbols</li>
+                </ul>
+              </div>
               <button className="primary-action" onClick={() => openAsk(true)} type="button">
                 <Icon name="community" size={19} /> Ask the community
+              </button>
+              <button className="secondary-action retake-action" onClick={() => scanInput.current?.click()} type="button">
+                <Icon name="camera" size={18} /> Retake this photo
               </button>
             </section>
           )}
@@ -503,7 +514,7 @@ function App() {
                   <button className={questionGuess === null ? 'selected' : ''} onClick={() => setQuestionGuess(null)} type="button">Not sure</button>
                 </div>
                 {questionFromScan && hasGuess && (
-                  <small className="field-hint">Our scan’s best guess was {catalog[scanItem].name.toLowerCase()} ({Math.round(confidence * 100)}% sure).</small>
+                  <small className="field-hint">Our scan thought it might be {catalog[scanItem].name.toLowerCase()}, but wasn’t sure.</small>
                 )}
               </fieldset>
               <fieldset>

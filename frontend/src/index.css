@@ -702,3 +702,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 /* DP6: city dropdown + general guidance note */
 .settings-card select { cursor: pointer; font-weight: 500; }
 .guidance-note { margin: -6px 0 14px; }
+.retake-tips { background: var(--cream); border: 1px solid var(--line); margin: 0 0 16px; padding: 12px 14px; text-align: left; }
+.retake-tips strong { font-size: 11px; }
+.retake-tips ul { color: var(--muted); list-style: disc; font-size: 12px; line-height: 1.6; margin: 4px 0 0; padding-left: 18px; }
+.retake-action { margin-top: 9px; }
