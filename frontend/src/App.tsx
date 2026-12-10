@@ -31,7 +31,9 @@ type StoryKind = Story['kind']
 
 const USER_NAME = 'Alex Rivera'
 const allKeys = Object.keys(catalog) as ScanKey[]
-const nearbyCities = ['Portland', 'Beaverton', 'Gresham']
+// The cities the app supports. Profile and the Ask form both use this one list.
+const supportedCities = ['Portland, OR', 'Beaverton, OR', 'Gresham, OR']
+const shortCity = (value: string) => value.split(',')[0]
 const initialSharedGuide = new URLSearchParams(window.location.search).get('guide')
 
 function App() {
@@ -45,7 +47,9 @@ function App() {
   const [hasGuess, setHasGuess] = useState(true)
   const [scanError, setScanError] = useState('')
   const [photo, setPhoto] = useState('')
-  const [city, setCity] = usePersistentState('sn.city', 'Portland, OR')
+  const [storedCity, setCity] = usePersistentState('sn.city', 'Portland, OR')
+  // Older saved values may be free text, so fall back to a supported city.
+  const city = supportedCities.includes(storedCity) ? storedCity : supportedCities[0]
   const [household, setHousehold] = usePersistentState('sn.household', 'The Rivera household')
   const [profileSaved, setProfileSaved] = useState(false)
   const [entries, setEntries] = usePersistentState<GuideEntry[]>('sn.guide.entries', [])
@@ -57,7 +61,7 @@ function App() {
   const [questionGuess, setQuestionGuess] = useState<ScanKey | null>(null)
   const [questionFromScan, setQuestionFromScan] = useState(false)
   const [questionPhoto, setQuestionPhoto] = useState('')
-  const [questionCityTag, setQuestionCityTag] = useState(city.split(',')[0])
+  const [questionCityTag, setQuestionCityTag] = useState(shortCity(city))
   const [asking, setAsking] = useState(false)
   const [askError, setAskError] = useState('')
   const [questions, setQuestions] = useState<Question[]>([])
@@ -172,7 +176,7 @@ function App() {
     setQuestionGuess(fromScan && hasGuess ? scanItem : null)
     setQuestionFromScan(fromScan)
     setQuestionPhoto('')
-    setQuestionCityTag(city.split(',')[0])
+    setQuestionCityTag(shortCity(city))
     setAskError('')
     setTab('community')
     setCommunityView('ask')
@@ -341,7 +345,7 @@ function App() {
           <section className="welcome-block">
             <span className="mini-kicker">Hello, Alex</span>
             <h1>Where does it go?</h1>
-            <p>Snap an item for a clear answer based on {city} rules.</p>
+            <p>Snap an item for a clear answer. Answers use general sorting guidance for the {shortCity(city)} area.</p>
           </section>
 
           <section className="capture-card">
@@ -375,6 +379,7 @@ function App() {
                 <div><Icon name="spark" size={18} /><strong>Why?</strong></div>
                 <p>{result.why}</p>
               </div>
+              <small className="field-hint guidance-note">General guidance for the {shortCity(city)} area. Check your city’s website for local exceptions.</small>
               <button
                 className={isSaved(scanItem) ? 'secondary-action saved' : 'secondary-action'}
                 onClick={saveCurrentItem}
@@ -504,7 +509,7 @@ function App() {
               <fieldset>
                 <legend>City tag</legend>
                 <div className="choice-row">
-                  {[...new Set([city.split(',')[0], ...nearbyCities])].map((tag) => (
+                  {supportedCities.map(shortCity).map((tag) => (
                     <button className={questionCityTag === tag ? 'selected' : ''} key={tag} onClick={() => setQuestionCityTag(tag)} type="button">{tag}</button>
                   ))}
                 </div>
@@ -619,8 +624,10 @@ function App() {
             <h2>Sorting preferences</h2>
             <label>
               <span><Icon name="location" size={18} /> City</span>
-              <input onChange={(event) => setCity(event.target.value)} value={city} />
-              <small>Your results use this city’s local rules.</small>
+              <select onChange={(event) => setCity(event.target.value)} value={city}>
+                {supportedCities.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+              <small>Sorting answers use general guidance for your area. Local exceptions can vary.</small>
             </label>
             <label>
               <span><Icon name="community" size={18} /> Household name</span>
