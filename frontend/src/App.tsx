@@ -45,6 +45,9 @@ function App() {
   const [confidence, setConfidence] = useState(0)
   // False when the server couldn't classify the photo at all (no model, unreadable image).
   const [hasGuess, setHasGuess] = useState(true)
+  // The model's top guesses for an unsure scan; the user can confirm one to see how to dispose of it.
+  const [guesses, setGuesses] = useState<ScanKey[]>([])
+  const [pickedKey, setPickedKey] = useState<ScanKey | null>(null)
   const [scanError, setScanError] = useState('')
   const [photo, setPhoto] = useState('')
   const [storedCity, setCity] = usePersistentState('sn.city', 'Portland, OR')
@@ -163,8 +166,9 @@ function App() {
         setScanState('unsure')
         return
       }
-      const data: { confident: boolean; label: ScanKey; confidence: number } = await response.json()
+      const data: { confident: boolean; label: ScanKey; confidence: number; alternatives?: { label: ScanKey }[] } = await response.json()
       setHasGuess(true)
+      setGuesses([...new Set([data.label, ...(data.alternatives ?? []).map((alt) => alt.label)])].filter((key) => key in catalog))
       setScanItem(data.label)
       setConfidence(data.confidence)
       setScanState(data.confident ? 'resolved' : 'unsure')
@@ -406,7 +410,15 @@ function App() {
                 <>
                   <h2>We’re not totally sure.</h2>
                   <p>It might be {catalog[scanItem].name.toLowerCase()}, but the photo wasn’t clear enough for us to pick a bin. Try a clearer photo, or ask a neighbor or waste expert.</p>
-                  <div className="possible-tags"><span>Might be: {catalog[scanItem].name}</span></div>
+                  <div className="guess-picker">
+                    <strong>Is it one of these?</strong>
+                    <div className="choice-row">
+                      {guesses.map((key) => (
+                        <button key={key} onClick={() => setPickedKey(key)} type="button">{catalog[key].name}</button>
+                      ))}
+                    </div>
+                    <small className="field-hint">Tap one to see where it goes. Not listed? Ask the community below.</small>
+                  </div>
                 </>
               ) : (
                 <>
@@ -658,6 +670,33 @@ function App() {
           <section className="impact-panel">
             <span><Icon name="leaf" size={22} /></span>
             <div><small>Your household impact</small><strong>{entries.length} {entries.length === 1 ? 'item' : 'items'} in your household guide</strong></div>
+          </section>
+        </div>
+      )}
+
+      {pickedKey && (
+        <div className="picked-overlay" onClick={() => setPickedKey(null)}>
+          <section aria-label={`${catalog[pickedKey].name}: where it goes`} aria-modal="true" className="answer-card picked-card" onClick={(event) => event.stopPropagation()} role="dialog">
+            <button aria-label="Close" className="icon-button picked-close" onClick={() => setPickedKey(null)} type="button"><Icon name="close" size={20} /></button>
+            <div className="answer-status"><Icon name="check" size={16} /> You picked this</div>
+            <p className="identified-item">{catalog[pickedKey].name}</p>
+            <div className={`bin-result ${catalog[pickedKey].color}`}>
+              <span><Icon name="recycle" size={27} /></span>
+              <div><small>Put it in the</small><strong>{catalog[pickedKey].bin}</strong></div>
+            </div>
+            <div className="why-block">
+              <div><Icon name="spark" size={18} /><strong>Why?</strong></div>
+              <p>{catalog[pickedKey].why}</p>
+            </div>
+            <small className="field-hint guidance-note">General guidance for the {shortCity(city)} area. Check your city’s website for local exceptions.</small>
+            <button
+              className={isSaved(pickedKey) ? 'secondary-action saved' : 'secondary-action'}
+              onClick={() => addEntry(pickedKey, 'scan')}
+              type="button"
+            >
+              <Icon name={isSaved(pickedKey) ? 'check' : 'save'} size={18} />
+              {isSaved(pickedKey) ? 'Saved to My Guide' : 'Save to My Guide'}
+            </button>
           </section>
         </div>
       )}
