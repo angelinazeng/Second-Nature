@@ -85,6 +85,14 @@ function App() {
   const storyInput = useRef<HTMLInputElement>(null)
   const questionInput = useRef<HTMLInputElement>(null)
   const lastScanFile = useRef<File | null>(null)
+  const answerCard = useRef<HTMLElement>(null)
+
+  // Bring the answer into view as soon as a scan finishes, so it isn't left below the fold or behind the tab bar.
+  useEffect(() => {
+    if (scanState === 'resolved' || scanState === 'unsure') {
+      window.requestAnimationFrame(() => answerCard.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+  }, [scanState, scanItem])
 
   useEffect(() => {
     return () => {
@@ -368,7 +376,7 @@ function App() {
           </section>
 
           {scanState === 'resolved' && (
-            <section className="answer-card" aria-live="polite">
+            <section className="answer-card" aria-live="polite" ref={answerCard}>
               <div className="answer-status"><Icon name="check" size={16} /> Confident match · {Math.round(confidence * 100)}%</div>
               <p className="identified-item">{result.name}</p>
               <div className={`bin-result ${result.color}`}>
@@ -392,7 +400,7 @@ function App() {
           )}
 
           {scanState === 'unsure' && (
-            <section className="answer-card unsure-card" aria-live="polite">
+            <section className="answer-card unsure-card" aria-live="polite" ref={answerCard}>
               <span className="unsure-mark">?</span>
               {hasGuess ? (
                 <>
