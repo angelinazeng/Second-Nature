@@ -717,3 +717,11 @@ html { scroll-padding-bottom: 96px; scroll-padding-top: 78px; }
 .reply-actions button { padding: 6px; text-align: center; }
 .reply-card > p, .question-thread > p, .story-card > p { overflow-wrap: anywhere; }
 .reply-count { flex-wrap: wrap; gap: 6px; }
+
+/* Unsure scan: confirm one of the model's guesses in a small pop-up */
+.guess-picker { margin: 16px 0 18px; text-align: left; }
+.guess-picker > strong { display: block; font-size: 11px; margin-bottom: 8px; }
+.guess-picker .choice-row button { cursor: pointer; }
+.picked-overlay { align-items: center; background: rgba(23, 60, 49, .45); display: flex; inset: 0; justify-content: center; padding: 24px 28px; position: fixed; z-index: 60; }
+.picked-card { margin: 0; max-height: 100%; max-width: 448px; overflow-y: auto; position: relative; width: 100%; }
+.picked-close { position: absolute; right: 10px; top: 10px; }
