@@ -32,7 +32,7 @@ type StoryKind = Story['kind']
 const USER_NAME = 'Alex Rivera'
 const allKeys = Object.keys(catalog) as ScanKey[]
 // The cities the app supports. Profile and the Ask form both use this one list.
-const supportedCities = ['Portland, OR', 'Beaverton, OR', 'Gresham, OR']
+const supportedCities = ['Dallas, TX', 'Richardson, TX', 'Plano, TX']
 const shortCity = (value: string) => value.split(',')[0]
 const initialSharedGuide = new URLSearchParams(window.location.search).get('guide')
 
@@ -50,7 +50,7 @@ function App() {
   const [pickedKey, setPickedKey] = useState<ScanKey | null>(null)
   const [scanError, setScanError] = useState('')
   const [photo, setPhoto] = useState('')
-  const [storedCity, setCity] = usePersistentState('sn.city', 'Portland, OR')
+  const [storedCity, setCity] = usePersistentState('sn.city', 'Dallas, TX')
   // Older saved values may be free text, so fall back to a supported city.
   const city = supportedCities.includes(storedCity) ? storedCity : supportedCities[0]
   const [household, setHousehold] = usePersistentState('sn.household', 'The Rivera household')
