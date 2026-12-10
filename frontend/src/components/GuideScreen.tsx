@@ -66,7 +66,7 @@ function GuideScreen({ household, city, entries, note, shareStatus, onEntriesCha
       <div className="guide-summary">
         <div><strong>{entries.length}</strong><span>items saved</span></div>
         <div><strong>{withTips}</strong><span>household tips</span></div>
-        <div><strong>{city.split(',')[0]}</strong><span>local rules</span></div>
+        <div><strong>{city.split(',')[0]}</strong><span>your area</span></div>
       </div>
 
       <div className="guide-toolbar">

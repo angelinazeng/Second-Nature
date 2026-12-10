@@ -5,6 +5,7 @@ export type IconName =
   | 'camera'
   | 'check'
   | 'chevron'
+  | 'close'
   | 'community'
   | 'guide'
   | 'heart'
@@ -28,6 +29,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
       </>
     ),
     check: <path d="m5 12.5 4 4L19 7" />,
+    close: <path d="M6 6l12 12M18 6 6 18" />,
     chevron: <path d="m9 5 7 7-7 7" />,
     community: (
       <>

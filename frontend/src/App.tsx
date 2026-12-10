@@ -31,7 +31,9 @@ type StoryKind = Story['kind']
 
 const USER_NAME = 'Alex Rivera'
 const allKeys = Object.keys(catalog) as ScanKey[]
-const nearbyCities = ['Portland', 'Beaverton', 'Gresham']
+// The cities the app supports. Profile and the Ask form both use this one list.
+const supportedCities = ['Dallas, TX', 'Richardson, TX', 'Plano, TX']
+const shortCity = (value: string) => value.split(',')[0]
 const initialSharedGuide = new URLSearchParams(window.location.search).get('guide')
 
 function App() {
@@ -43,9 +45,14 @@ function App() {
   const [confidence, setConfidence] = useState(0)
   // False when the server couldn't classify the photo at all (no model, unreadable image).
   const [hasGuess, setHasGuess] = useState(true)
+  // The model's top guesses for an unsure scan; the user can confirm one to see how to dispose of it.
+  const [guesses, setGuesses] = useState<ScanKey[]>([])
+  const [pickedKey, setPickedKey] = useState<ScanKey | null>(null)
   const [scanError, setScanError] = useState('')
   const [photo, setPhoto] = useState('')
-  const [city, setCity] = usePersistentState('sn.city', 'Portland, OR')
+  const [storedCity, setCity] = usePersistentState('sn.city', 'Dallas, TX')
+  // Older saved values may be free text, so fall back to a supported city.
+  const city = supportedCities.includes(storedCity) ? storedCity : supportedCities[0]
   const [household, setHousehold] = usePersistentState('sn.household', 'The Rivera household')
   const [profileSaved, setProfileSaved] = useState(false)
   const [entries, setEntries] = usePersistentState<GuideEntry[]>('sn.guide.entries', [])
@@ -57,7 +64,7 @@ function App() {
   const [questionGuess, setQuestionGuess] = useState<ScanKey | null>(null)
   const [questionFromScan, setQuestionFromScan] = useState(false)
   const [questionPhoto, setQuestionPhoto] = useState('')
-  const [questionCityTag, setQuestionCityTag] = useState(city.split(',')[0])
+  const [questionCityTag, setQuestionCityTag] = useState(shortCity(city))
   const [asking, setAsking] = useState(false)
   const [askError, setAskError] = useState('')
   const [questions, setQuestions] = useState<Question[]>([])
@@ -81,6 +88,14 @@ function App() {
   const storyInput = useRef<HTMLInputElement>(null)
   const questionInput = useRef<HTMLInputElement>(null)
   const lastScanFile = useRef<File | null>(null)
+  const answerCard = useRef<HTMLElement>(null)
+
+  // Bring the answer into view as soon as a scan finishes, so it isn't left below the fold or behind the tab bar.
+  useEffect(() => {
+    if (scanState === 'resolved' || scanState === 'unsure') {
+      window.requestAnimationFrame(() => answerCard.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+  }, [scanState, scanItem])
 
   useEffect(() => {
     return () => {
@@ -151,8 +166,9 @@ function App() {
         setScanState('unsure')
         return
       }
-      const data: { confident: boolean; label: ScanKey; confidence: number } = await response.json()
+      const data: { confident: boolean; label: ScanKey; confidence: number; alternatives?: { label: ScanKey }[] } = await response.json()
       setHasGuess(true)
+      setGuesses([...new Set([data.label, ...(data.alternatives ?? []).map((alt) => alt.label)])].filter((key) => key in catalog))
       setScanItem(data.label)
       setConfidence(data.confidence)
       setScanState(data.confident ? 'resolved' : 'unsure')
@@ -172,7 +188,7 @@ function App() {
     setQuestionGuess(fromScan && hasGuess ? scanItem : null)
     setQuestionFromScan(fromScan)
     setQuestionPhoto('')
-    setQuestionCityTag(city.split(',')[0])
+    setQuestionCityTag(shortCity(city))
     setAskError('')
     setTab('community')
     setCommunityView('ask')
@@ -341,7 +357,7 @@ function App() {
           <section className="welcome-block">
             <span className="mini-kicker">Hello, Alex</span>
             <h1>Where does it go?</h1>
-            <p>Snap an item for a clear answer based on {city} rules.</p>
+            <p>Snap an item for a clear answer. Answers use general sorting guidance for the {shortCity(city)} area.</p>
           </section>
 
           <section className="capture-card">
@@ -364,7 +380,7 @@ function App() {
           </section>
 
           {scanState === 'resolved' && (
-            <section className="answer-card" aria-live="polite">
+            <section className="answer-card" aria-live="polite" ref={answerCard}>
               <div className="answer-status"><Icon name="check" size={16} /> Confident match · {Math.round(confidence * 100)}%</div>
               <p className="identified-item">{result.name}</p>
               <div className={`bin-result ${result.color}`}>
@@ -375,6 +391,7 @@ function App() {
                 <div><Icon name="spark" size={18} /><strong>Why?</strong></div>
                 <p>{result.why}</p>
               </div>
+              <small className="field-hint guidance-note">General guidance for the {shortCity(city)} area. Check your city’s website for local exceptions.</small>
               <button
                 className={isSaved(scanItem) ? 'secondary-action saved' : 'secondary-action'}
                 onClick={saveCurrentItem}
@@ -387,22 +404,41 @@ function App() {
           )}
 
           {scanState === 'unsure' && (
-            <section className="answer-card unsure-card" aria-live="polite">
+            <section className="answer-card unsure-card" aria-live="polite" ref={answerCard}>
               <span className="unsure-mark">?</span>
               {hasGuess ? (
                 <>
                   <h2>We’re not totally sure.</h2>
-                  <p>Our best guess is {catalog[scanItem].name.toLowerCase()} ({Math.round(confidence * 100)}% sure), which isn’t enough to sort it with confidence. A neighbor or waste expert may know best.</p>
-                  <div className="possible-tags"><span>{catalog[scanItem].name}</span></div>
+                  <p>It might be {catalog[scanItem].name.toLowerCase()}, but the photo wasn’t clear enough for us to pick a bin. Try a clearer photo, or ask a neighbor or waste expert.</p>
+                  <div className="guess-picker">
+                    <strong>Is it one of these?</strong>
+                    <div className="choice-row">
+                      {guesses.map((key) => (
+                        <button key={key} onClick={() => setPickedKey(key)} type="button">{catalog[key].name}</button>
+                      ))}
+                    </div>
+                    <small className="field-hint">Tap one to see where it goes. Not listed? Ask the community below.</small>
+                  </div>
                 </>
               ) : (
                 <>
                   <h2>We couldn’t identify this item.</h2>
-                  <p>Local rules can vary, so a neighbor or waste expert may know best. Your photo will be attached to your question.</p>
+                  <p>Try a clearer photo, or ask a neighbor or waste expert. Your photo will be attached to your question.</p>
                 </>
               )}
+              <div className="retake-tips">
+                <strong>For a better scan</strong>
+                <ul>
+                  <li>Use good lighting</li>
+                  <li>Keep one item in the frame</li>
+                  <li>Show any labels or recycling symbols</li>
+                </ul>
+              </div>
               <button className="primary-action" onClick={() => openAsk(true)} type="button">
                 <Icon name="community" size={19} /> Ask the community
+              </button>
+              <button className="secondary-action retake-action" onClick={() => scanInput.current?.click()} type="button">
+                <Icon name="camera" size={18} /> Retake this photo
               </button>
             </section>
           )}
@@ -498,13 +534,13 @@ function App() {
                   <button className={questionGuess === null ? 'selected' : ''} onClick={() => setQuestionGuess(null)} type="button">Not sure</button>
                 </div>
                 {questionFromScan && hasGuess && (
-                  <small className="field-hint">Our scan’s best guess was {catalog[scanItem].name.toLowerCase()} ({Math.round(confidence * 100)}% sure).</small>
+                  <small className="field-hint">Our scan thought it might be {catalog[scanItem].name.toLowerCase()}, but wasn’t sure.</small>
                 )}
               </fieldset>
               <fieldset>
                 <legend>City tag</legend>
                 <div className="choice-row">
-                  {[...new Set([city.split(',')[0], ...nearbyCities])].map((tag) => (
+                  {supportedCities.map(shortCity).map((tag) => (
                     <button className={questionCityTag === tag ? 'selected' : ''} key={tag} onClick={() => setQuestionCityTag(tag)} type="button">{tag}</button>
                   ))}
                 </div>
@@ -619,8 +655,10 @@ function App() {
             <h2>Sorting preferences</h2>
             <label>
               <span><Icon name="location" size={18} /> City</span>
-              <input onChange={(event) => setCity(event.target.value)} value={city} />
-              <small>Your results use this city’s local rules.</small>
+              <select onChange={(event) => setCity(event.target.value)} value={city}>
+                {supportedCities.map((option) => <option key={option} value={option}>{option}</option>)}
+              </select>
+              <small>Sorting answers use general guidance for your area. Local exceptions can vary.</small>
             </label>
             <label>
               <span><Icon name="community" size={18} /> Household name</span>
@@ -632,6 +670,33 @@ function App() {
           <section className="impact-panel">
             <span><Icon name="leaf" size={22} /></span>
             <div><small>Your household impact</small><strong>{entries.length} {entries.length === 1 ? 'item' : 'items'} in your household guide</strong></div>
+          </section>
+        </div>
+      )}
+
+      {pickedKey && (
+        <div className="picked-overlay" onClick={() => setPickedKey(null)}>
+          <section aria-label={`${catalog[pickedKey].name}: where it goes`} aria-modal="true" className="answer-card picked-card" onClick={(event) => event.stopPropagation()} role="dialog">
+            <button aria-label="Close" className="icon-button picked-close" onClick={() => setPickedKey(null)} type="button"><Icon name="close" size={20} /></button>
+            <div className="answer-status"><Icon name="check" size={16} /> You picked this</div>
+            <p className="identified-item">{catalog[pickedKey].name}</p>
+            <div className={`bin-result ${catalog[pickedKey].color}`}>
+              <span><Icon name="recycle" size={27} /></span>
+              <div><small>Put it in the</small><strong>{catalog[pickedKey].bin}</strong></div>
+            </div>
+            <div className="why-block">
+              <div><Icon name="spark" size={18} /><strong>Why?</strong></div>
+              <p>{catalog[pickedKey].why}</p>
+            </div>
+            <small className="field-hint guidance-note">General guidance for the {shortCity(city)} area. Check your city’s website for local exceptions.</small>
+            <button
+              className={isSaved(pickedKey) ? 'secondary-action saved' : 'secondary-action'}
+              onClick={() => addEntry(pickedKey, 'scan')}
+              type="button"
+            >
+              <Icon name={isSaved(pickedKey) ? 'check' : 'save'} size={18} />
+              {isSaved(pickedKey) ? 'Saved to My Guide' : 'Save to My Guide'}
+            </button>
           </section>
         </div>
       )}

@@ -420,7 +420,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 700;
   margin-bottom: 19px;
 }
-textarea, .settings-card input {
+textarea, .settings-card input, .settings-card select {
   background: var(--white);
   border: 1px solid var(--line);
   display: block;
@@ -698,3 +698,30 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
   .waiting-note { animation: none; }
 }
+
+/* DP6: city dropdown + general guidance note */
+.settings-card select { cursor: pointer; font-weight: 500; }
+.guidance-note { margin: -6px 0 14px; }
+.retake-tips { background: var(--cream); border: 1px solid var(--line); margin: 0 0 16px; padding: 12px 14px; text-align: left; }
+.retake-tips strong { font-size: 11px; }
+.retake-tips ul { color: var(--muted); list-style: disc; font-size: 12px; line-height: 1.6; margin: 4px 0 0; padding-left: 18px; }
+.retake-action { margin-top: 9px; }
+
+/* DP6 fix 3: keep content clear of the header and tab bar */
+html { scroll-padding-bottom: 96px; scroll-padding-top: 78px; }
+.phone-app { overflow-x: clip; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.app-header, .bottom-nav { background: var(--paper); }
+.bottom-nav { height: calc(75px + env(safe-area-inset-bottom)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.answer-card { scroll-margin-bottom: 96px; scroll-margin-top: 78px; }
+.reply-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reply-actions button { padding: 6px; text-align: center; }
+.reply-card > p, .question-thread > p, .story-card > p { overflow-wrap: anywhere; }
+.reply-count { flex-wrap: wrap; gap: 6px; }
+
+/* Unsure scan: confirm one of the model's guesses in a small pop-up */
+.guess-picker { margin: 16px 0 18px; text-align: left; }
+.guess-picker > strong { display: block; font-size: 11px; margin-bottom: 8px; }
+.guess-picker .choice-row button { cursor: pointer; }
+.picked-overlay { align-items: center; background: rgba(23, 60, 49, .45); display: flex; inset: 0; justify-content: center; padding: 24px 28px; position: fixed; z-index: 60; }
+.picked-card { margin: 0; max-height: 100%; max-width: 448px; overflow-y: auto; position: relative; width: 100%; }
+.picked-close { position: absolute; right: 10px; top: 10px; }
