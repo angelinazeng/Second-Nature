@@ -64,7 +64,7 @@ SEED_STORY = {
     "kind": "story",
     "author": "Maya K.",
     "role": "Waste educator",
-    "city": "Portland, OR",
+    "city": "Dallas, TX",
     "caption": "I made a five-minute “sorting shelf” by our back door. Now everyone knows where batteries and soft plastics wait for drop-off.",
     "helpful": 34,
 }
