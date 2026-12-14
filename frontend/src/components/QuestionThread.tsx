@@ -20,7 +20,6 @@ type Props = {
   likedReplyIds: number[]
   onLikedChange: (ids: number[]) => void
   onSaveToGuide: (key: ScanKey, tip: string) => void
-  onBack: () => void
   onViewGuide: () => void
 }
 
@@ -40,7 +39,7 @@ function compareByBin(replies: QuestionReply[]) {
   return [...groups.values()].sort((a, b) => b.helpful - a.helpful || b.replies - a.replies)
 }
 
-function QuestionThread({ questionId, own, justPosted, userName, likedReplyIds, onLikedChange, onSaveToGuide, onBack, onViewGuide }: Props) {
+function QuestionThread({ questionId, own, justPosted, userName, likedReplyIds, onLikedChange, onSaveToGuide, onViewGuide }: Props) {
   const [question, setQuestion] = useState<Question | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [actionError, setActionError] = useState('')
@@ -73,7 +72,6 @@ function QuestionThread({ questionId, own, justPosted, userName, likedReplyIds, 
   if (loadError) {
     return (
       <section className="question-thread">
-        <button className="text-back" onClick={onBack} type="button"><Icon name="back" size={18} /> Community</button>
         <p className="scan-error" role="alert">We couldn’t load this question. Make sure the app server is running, then try again.</p>
       </section>
     )
@@ -128,7 +126,6 @@ function QuestionThread({ questionId, own, justPosted, userName, likedReplyIds, 
 
   return (
     <section className="question-thread">
-      <button className="text-back" onClick={onBack} type="button"><Icon name="back" size={18} /> Community</button>
       {justPosted && <div className="posted-badge"><Icon name="check" size={15} /> Question posted</div>}
       <div className="post-author">
         <span className="avatar">{initials(question.author)}</span>

@@ -56,12 +56,7 @@ function GuideScreen({ household, city, entries, note, shareStatus, onEntriesCha
     <div className="app-screen guide-screen">
       <section className="screen-heading">
         <div><span className="mini-kicker">{household}</span><h1>My Guide</h1></div>
-        <button aria-label="Share guide" className="square-action" disabled={shareStatus === 'sharing'} onClick={onShare} type="button">
-          <Icon name={shareStatus === 'copied' ? 'check' : 'share'} />
-        </button>
       </section>
-      {shareStatus === 'copied' && <div className="toast"><Icon name="check" size={16} /> Family guide link copied</div>}
-      {shareStatus === 'error' && <div className="toast error-toast" role="alert">Couldn’t reach the app server to share. Is the backend running?</div>}
 
       <div className="guide-summary">
         <div><strong>{entries.length}</strong><span>items saved</span></div>
@@ -70,10 +65,10 @@ function GuideScreen({ household, city, entries, note, shareStatus, onEntriesCha
       </div>
 
       <div className="guide-toolbar">
-        <button className={grouped ? 'active' : ''} onClick={() => setGrouped(!grouped)} type="button">
-          <Icon name="guide" size={16} /> {grouped ? 'Grouped by bin' : 'Group by bin'}
+        <button aria-pressed={grouped} className={grouped ? 'active' : ''} onClick={() => setGrouped(!grouped)} type="button">
+          <Icon name="guide" size={16} /> Group by bin
         </button>
-        <button className={showGaps ? 'active' : ''} onClick={() => setShowGaps(!showGaps)} type="button">
+        <button aria-pressed={showGaps} className={showGaps ? 'active' : ''} onClick={() => setShowGaps(!showGaps)} type="button">
           <Icon name="spark" size={16} /> Review gaps
         </button>
       </div>
@@ -157,8 +152,9 @@ function GuideScreen({ household, city, entries, note, shareStatus, onEntriesCha
         <small>{note ? 'Saved. It shows on your shared guide.' : 'Add a note everyone at home can see.'}</small>
       </label>
       <button className="share-guide-button" disabled={entries.length === 0 || shareStatus === 'sharing'} onClick={onShare} type="button">
-        <Icon name="share" size={18} /> {shareLabel}
+        <Icon name={shareStatus === 'copied' ? 'check' : 'share'} size={18} /> {shareLabel}
       </button>
+      {shareStatus === 'error' && <p className="scan-error" role="alert">Couldn’t reach the app server to share. Is the backend running?</p>}
     </div>
   )
 }

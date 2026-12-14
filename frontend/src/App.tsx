@@ -129,6 +129,17 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // The header back button is the only back control, so it steps out of
+  // Community sub-screens (ask, thread, composer) before leaving the tab.
+  function goBack() {
+    if (tab === 'community' && communityView !== 'feed') {
+      setCommunityView('feed')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    goTo(tab === 'shared' ? returnTab : 'snap')
+  }
+
   function openSharedGuide(id: string) {
     setReturnTab(tab)
     setSharedGuideId(id)
@@ -341,9 +352,9 @@ function App() {
     <main className="phone-app">
       <header className="app-header">
         <button
-          aria-label="Go back"
+          aria-label={tab === 'snap' ? 'Home' : 'Go back'}
           className={`icon-button ${tab === 'snap' ? 'brand-button' : ''}`}
-          onClick={() => goTo(tab === 'shared' ? returnTab : 'snap')}
+          onClick={goBack}
           type="button"
         >
           {tab === 'snap' ? <Icon name="leaf" size={21} /> : <Icon name="back" size={22} />}
@@ -451,7 +462,6 @@ function App() {
             <>
               <section className="screen-heading">
                 <div><span className="mini-kicker">Neighbors helping neighbors</span><h1>Community</h1></div>
-                <button aria-label="Start a story" className="square-action" onClick={() => openComposer('story')} type="button"><Icon name="plus" /></button>
               </section>
               <div className="community-actions">
                 <button onClick={() => openAsk(false)} type="button">
@@ -505,7 +515,6 @@ function App() {
 
           {communityView === 'ask' && (
             <section className="composer-screen">
-              <button className="text-back" onClick={() => setCommunityView('feed')} type="button"><Icon name="back" size={18} /> Community</button>
               <span className="mini-kicker">Ask your neighbors</span>
               <h1>What should we know?</h1>
               <input accept="image/*" onChange={chooseQuestionPhoto} ref={questionInput} type="file" />
@@ -556,7 +565,6 @@ function App() {
             <QuestionThread
               justPosted={justPosted}
               likedReplyIds={likedReplyIds}
-              onBack={() => setCommunityView('feed')}
               onLikedChange={setLikedReplyIds}
               onSaveToGuide={(key, tip) => addEntry(key, 'community', tip)}
               onViewGuide={() => goTo('guide')}
@@ -568,7 +576,6 @@ function App() {
 
           {communityView === 'story' && (
             <section className="composer-screen">
-              <button className="text-back" onClick={() => setCommunityView('feed')} type="button"><Icon name="back" size={18} /> Community</button>
               <span className="mini-kicker">Teach your neighbors</span>
               <h1>{storyKind === 'tip' ? 'Share a tip' : 'Start a story'}</h1>
               <fieldset>
@@ -640,7 +647,7 @@ function App() {
       )}
 
       {tab === 'shared' && sharedGuideId && (
-        <SharedGuideView guideId={sharedGuideId} onAdopt={adoptGuide} onBack={() => goTo(returnTab)} />
+        <SharedGuideView guideId={sharedGuideId} onAdopt={adoptGuide} />
       )}
 
       {tab === 'profile' && (

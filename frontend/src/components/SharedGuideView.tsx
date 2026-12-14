@@ -7,11 +7,10 @@ import ItemDrawing from './ItemDrawing'
 
 type Props = {
   guideId: string
-  onBack: () => void
   onAdopt: (guide: SharedGuide) => void
 }
 
-function SharedGuideView({ guideId, onBack, onAdopt }: Props) {
+function SharedGuideView({ guideId, onAdopt }: Props) {
   const [guide, setGuide] = useState<SharedGuide | null>(null)
   const [error, setError] = useState('')
   const [adopted, setAdopted] = useState(false)
@@ -31,7 +30,6 @@ function SharedGuideView({ guideId, onBack, onAdopt }: Props) {
 
   return (
     <div className="app-screen guide-screen">
-      <button className="text-back" onClick={onBack} type="button"><Icon name="back" size={18} /> Back</button>
       {error && <p className="scan-error" role="alert">{error}</p>}
       {!guide && !error && <p className="loading-note">Opening guide…</p>}
       {guide && (
