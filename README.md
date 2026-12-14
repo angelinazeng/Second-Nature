@@ -95,7 +95,7 @@ python ml/train.py --data trashnet/dataset-resized
 
 On Windows, use curl.exe instead of curl in the first command.
 
-This prints validation accuracy per epoch and a final test accuracy (about 88%), and writes
+This prints validation accuracy per epoch and a final test accuracy (about 91%), and writes
 models/classifier.pt and models/metrics.json. Then start the API:
 
 python -m uvicorn app.main:app --port 8000
